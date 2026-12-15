@@ -64,6 +64,7 @@ def read_events(p, args):
             # Kafka stamps each record when the producer sends it, which is
             # close to the event time. The watermark follows these stamps.
             timestamp_policy=ReadFromKafka.create_time_policy,
+            consumer_polling_timeout=30,
         )
         | "Kafka value" >> beam.Map(lambda record: record[1])  # (key, value) -> value
     )
@@ -124,11 +125,21 @@ def run(argv=None):
         | "Key by dedupe key" >> beam.Map(lambda event: (dedupe_key(event), event))
     )
     if live:
-        # Keep the first event per key, and forget the key after 10 minutes.
-        unique = keyed | "Drop duplicates" >> DeduplicatePerKey(processing_time_duration=DEDUPE_FOR) | beam.Values()
+        # Kafka streams (live and replay) require streaming deduplication.
+        unique = (
+            keyed
+            | "Drop duplicates" >> DeduplicatePerKey(
+                processing_time_duration=DEDUPE_FOR
+            )
+            | beam.Values()
+        )
     else:
-        # A file has an end, so group everything by key and keep one.
-        unique = keyed | "Group duplicates" >> beam.GroupByKey() | "Keep one" >> beam.Map(lambda kv: list(kv[1])[0])
+        # Bounded file input can use GroupByKey.
+        unique = (
+            keyed
+            | "Group duplicates" >> beam.GroupByKey()
+            | "Keep one" >> beam.Map(lambda kv: list(kv[1])[0])
+        )
     # From here on, Beam knows each event by the time it happened.
     events = unique | "Event time" >> beam.Map(lambda event: window.TimestampedValue(event, event_timestamp(event)))
 

@@ -76,3 +76,29 @@ def test_the_sample_file_has_17_duplicates():
     lines = (Path(__file__).parent.parent / "sample-events.jsonl").read_text().splitlines()
     events = [e for e in map(parse_event, lines) if e]
     assert len(events) - len({dedupe_key(e) for e in events}) == 17
+
+
+def test_parse_schema_v2_normalizes_fields():
+    import json
+    from transforms import parse_event
+
+    raw = json.dumps({
+        "schema_version": 2,
+        "event_id": "test-v2-001",
+        "shipment_id": "SHIP-001",
+        "shipper_id": "SHP02",
+        "mode": "OCEAN",
+        "event_type": "BOOKED",
+        "location": "CNSHA",
+        "origin": "CNSHA",
+        "destination": "ITGOA",
+        "trade_lane": "Asia-Mediterranean",
+        "occurred_at": "2026-12-15T12:32:36.910230+00:00",
+        "carrier_code": "HRZ"
+    })
+
+    event = parse_event(raw)
+
+    assert event is not None
+    assert event["event_time"] == "2026-12-15T12:32:36.910230+00:00"
+    assert event["carrier"] == "HRZ"

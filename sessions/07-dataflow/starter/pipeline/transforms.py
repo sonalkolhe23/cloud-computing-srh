@@ -3,7 +3,7 @@
 import json
 from datetime import datetime
 
-REQUIRED = ("event_id", "shipment_id", "event_type", "event_time", "location")
+REQUIRED = ("event_id", "shipment_id", "event_type", "location")
 
 OCEAN = ["BOOKED", "GATE_IN", "LOADED", "DEPARTED", "ARRIVED", "DISCHARGED", "GATE_OUT"]
 AIR = ["BOOKED", "RECEIVED", "DEPARTED", "ARRIVED", "DELIVERED"]
@@ -11,7 +11,7 @@ KNOWN_EVENT_TYPES = set(OCEAN) | set(AIR) | {"DELAYED"}
 
 
 def parse_event(raw):
-    """Return a valid event dictionary, or None for unusable input."""
+    """Return a normalized valid event dictionary, or None."""
     if isinstance(raw, bytes):
         raw = raw.decode("utf-8", errors="replace")
 
@@ -27,6 +27,13 @@ def parse_event(raw):
         not isinstance(event.get(field), str) or not event[field].strip()
         for field in REQUIRED
     ):
+        return None
+
+    # Normalize schema v2 to the existing v1 field names.
+    event["event_time"] = event.get("event_time") or event.get("occurred_at")
+    event["carrier"] = event.get("carrier") or event.get("carrier_code")
+
+    if not isinstance(event["event_time"], str) or not event["event_time"].strip():
         return None
 
     if event["event_type"] not in KNOWN_EVENT_TYPES:

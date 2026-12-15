@@ -33,9 +33,17 @@ if args.explore:
     raise SystemExit
 
 # Ocean only: the replay reads Kafka, which only carries ocean events.
-raw.where("mode = 'OCEAN'").createOrReplaceTempView("events")
+from pyspark.sql import functions as F
 
-with open(SparkFiles.get("reliability.sql")) as f:
+normalized = (
+    raw
+    .withColumn("carrier", F.coalesce(F.col("carrier"), F.col("carrier_code")))
+    .withColumn("event_time", F.coalesce(F.col("event_time"), F.col("occurred_at")))
+)
+
+normalized.where("mode = 'OCEAN'").createOrReplaceTempView("events")
+
+with open("reliability.sql") as f:
     result = spark.sql(f.read())
 
 # Nothing has run yet: Spark has only built a plan. explain() prints it.
