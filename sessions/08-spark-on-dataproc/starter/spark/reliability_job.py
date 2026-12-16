@@ -7,9 +7,11 @@ Submitted to your Dataproc cluster by ../run-batch.sh. Two modes:
 """
 
 import argparse
+import os
 
 from pyspark import SparkFiles
 from pyspark.sql import SparkSession
+from pyspark.sql import functions as F
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--archive", required=True, help="gs://<project>-raw/events/")
@@ -19,9 +21,7 @@ args = parser.parse_args()
 
 spark = SparkSession.builder.appName("carrier-reliability").getOrCreate()
 
-# Every file in the archive, one JSON message per line. Spark works out the
-# columns from the data itself. A line that isn't valid JSON lands in a
-# column called _corrupt_record instead of failing the job.
+# Every file in the archive, one JSON message per line.
 raw = spark.read.json(args.archive)
 
 if args.explore:
@@ -32,26 +32,31 @@ if args.explore:
     spark.stop()
     raise SystemExit
 
-# Ocean only: the replay reads Kafka, which only carries ocean events.
-from pyspark.sql import functions as F
-
+# Normalize both supported event schema versions.
 normalized = (
     raw
     .withColumn("carrier", F.coalesce(F.col("carrier"), F.col("carrier_code")))
     .withColumn("event_time", F.coalesce(F.col("event_time"), F.col("occurred_at")))
 )
 
+# Ocean only: the replay reads Kafka, which only carries ocean events.
 normalized.where("mode = 'OCEAN'").createOrReplaceTempView("events")
 
-with open("reliability.sql") as f:
+# --files puts the query next to the driver; SparkFiles is the fallback.
+sql_path = (
+    "reliability.sql"
+    if os.path.exists("reliability.sql")
+    else SparkFiles.get("reliability.sql")
+)
+
+with open(sql_path) as f:
     result = spark.sql(f.read())
 
-# Nothing has run yet: Spark has only built a plan. explain() prints it.
-# Look for Exchange: that's a shuffle, data moving between machines.
+# Nothing has run yet: Spark has only built a plan.
 print("\n=== The plan ===")
 result.explain()
 
-# write() is an action, so this is where the work happens.
+# Write the result to BigQuery.
 (result.write.format("bigquery")
     .option("table", args.table)
     .option("writeMethod", "direct")
