@@ -144,3 +144,23 @@ services, before accounting for omitted charges and production resilience.
 The budget, high-availability cost and marginal cost of the 26th tenant
 remain to be validated through representative workload measurements
 and a complete pricing calculation.
+
+## Updated actual billing evidence (16 November–16 December 2026)
+
+| Service | Gross usage |
+|---|---:|
+| Compute Engine | €76.35 |
+| Kubernetes Engine | €51.37 |
+| Networking | €6.50 |
+| Cloud Monitoring | €6.05 |
+| Cloud Dataflow | €0.46 |
+| Cloud Storage | €0.06 |
+| BigQuery | €0.02 |
+| Cloud Pub/Sub | €0.00 |
+| **Total** | **€140.81** |
+
+Billing Reports displayed €0.00 net cost and €140.82 in savings.
+The one-cent difference is retained as displayed.
+
+Cloud Storage overview: 126.434 MiB across five buckets containing
+objects. Eight buckets were listed in the project inventory.
