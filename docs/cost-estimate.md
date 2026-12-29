@@ -17,8 +17,7 @@ continuous availability of the streaming platform.
 
 Billing report period: 16 November–16 December 2026.
 
-The following figures are the usage costs shown before savings and
-credits in the exported billing report.
+The following figures are usage costs shown before savings and credits.
 
 | Service | Observed expenditure | Description |
 |---|---:|---|
@@ -60,13 +59,13 @@ Streaming Engine usage charges and other platform services.
 
 | Component | Main cost drivers | Estimate status |
 |---|---|---|
-| Pub/Sub | Message volume, message size, retention and delivery | Usage-based; requires workload measurement |
-| BigQuery | Storage, scanned data, queries and scheduled transformations | Usage-based; requires workload measurement |
-| Cloud Storage | Raw archives, retained data, replication and retrieval | Usage-based; requires volume and retention assumptions |
-| Cloud Run | API requests, compute, scheduled jobs and exports | Usage-based; requires workload measurement |
-| Streaming Engine | Processing capacity and data processed | Not included in the baseline |
-| Monitoring and Logging | Metric volume, log ingestion and retention | Usage-based; requires workload measurement |
-| Networking | Load balancing, internet egress and cross-region traffic | Usage-based; requires workload measurement |
+| Pub/Sub | Message volume, size, retention and delivery | Usage-based; requires measurement |
+| BigQuery | Storage, scanned data, queries and transformations | Usage-based; requires measurement |
+| Cloud Storage | Archives, retained data, replication and retrieval | Usage-based; requires measurement |
+| Cloud Run | API requests, compute, jobs and exports | Usage-based; requires measurement |
+| Streaming Engine | Processing capacity and data processed | Not included in baseline |
+| Monitoring and Logging | Metrics, log ingestion and retention | Usage-based; requires measurement |
+| Networking | Load balancing, internet egress and cross-region traffic | Usage-based; requires measurement |
 
 Unknown usage-based costs are not treated as zero. A complete production
 total cannot responsibly be calculated until representative workload
@@ -87,8 +86,7 @@ included.
 
 The proposed platform has therefore **not yet been demonstrated to meet
 the $437.50 monthly budget**. This requires a complete cost model based
-on measured or explicitly modelled Pub/Sub, BigQuery, storage, Cloud Run,
-Streaming Engine, monitoring, networking and resilience costs.
+on measured or explicitly modelled service usage and resilience costs.
 
 The $35 Brightwave customer budget is a customer-specific constraint;
 it should not be confused with the total shared-platform budget.
