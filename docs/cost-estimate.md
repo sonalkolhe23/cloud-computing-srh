@@ -162,5 +162,6 @@ and a complete pricing calculation.
 Billing Reports displayed €0.00 net cost and €140.82 in savings.
 The one-cent difference is retained as displayed.
 
-Cloud Storage overview: 126.434 MiB across five buckets containing
-objects. Eight buckets were listed in the project inventory.
+Cloud Storage overview: 126.434 MB across five buckets containing
+2,645 objects, with an average object size of 48.948 KiB.
+Eight buckets were listed in the project inventory.
