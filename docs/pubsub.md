@@ -82,4 +82,3 @@ This demonstrates how retained Pub/Sub messages can be made available again for 
 ## Pub/Sub vs Kafka for air events
 
 Pub/Sub is a good fit for air events when the priority is a managed service, low operational effort, and direct integration with BigQuery. It avoids managing brokers and persistent disks, although usage-based charges apply for message volume, storage, and related services. Kafka offers greater control over broker configuration, partitioning, consumer groups, and retention, but requires more operational work and infrastructure management. Both support ordered processing and replay, but ordering is scoped differently: Pub/Sub uses ordering keys, while Kafka uses partitions and offsets; replay in Pub/Sub uses subscription seek and retention, while Kafka consumers can reset offsets against retained logs.
-
